@@ -1,0 +1,104 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply m-0 bg-slate-50 font-sans text-skyra-ink antialiased;
+  }
+
+  img {
+    @apply max-w-full;
+  }
+
+  a {
+    @apply text-inherit no-underline;
+  }
+
+  section[id] {
+    scroll-margin-top: 88px;
+  }
+}
+
+@layer components {
+  .section-shell {
+    @apply px-5 py-20 md:px-10 md:py-24 xl:px-16;
+  }
+
+  .section-shell > * {
+    @apply mx-auto max-w-7xl;
+  }
+
+  .section-kicker {
+    @apply mb-3 text-xs font-black uppercase tracking-[0.15em];
+  }
+
+  .primary-action {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-skyra-teal px-5 py-3 text-center font-black text-skyra-charcoal shadow-glow transition duration-200 hover:-translate-y-0.5 hover:bg-[#32C8B8] focus:outline-none focus:ring-4 focus:ring-skyra-teal/25;
+  }
+
+  .secondary-action {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-white/20 bg-white/10 px-5 py-3 text-center font-black text-white transition duration-200 hover:-translate-y-0.5 hover:bg-white/15 focus:outline-none focus:ring-4 focus:ring-white/15;
+  }
+
+  .card-base {
+    @apply rounded-xl border border-slate-200/80 bg-white shadow-soft transition-all duration-300 hover:border-skyra-teal/30 hover:shadow-glow hover:-translate-y-1;
+  }
+
+  .glass-card {
+    @apply rounded-2xl border border-slate-200/80 bg-white shadow-soft transition-all duration-300 hover:border-skyra-teal/40 hover:shadow-glow hover:-translate-y-1.5;
+  }
+
+  .text-gradient {
+    @apply bg-gradient-to-r from-skyra-teal via-[#5ce6d6] to-white bg-clip-text text-transparent;
+  }
+
+  .contact-link {
+    @apply inline-flex min-h-14 items-center gap-3 rounded-lg border border-white/20 bg-white/10 px-4 py-3 font-black text-white transition duration-200 hover:bg-white/20 focus:outline-none focus:ring-4 focus:ring-white/15;
+  }
+}
+
+.hero-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+.scan-line {
+  animation: scan 4.8s ease-in-out infinite;
+  background: linear-gradient(180deg, rgba(31, 182, 166, 0.18), transparent);
+}
+
+@keyframes scan {
+  0%,
+  100% {
+    transform: translateY(-100%);
+  }
+
+  45%,
+  55% {
+    transform: translateY(310%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
