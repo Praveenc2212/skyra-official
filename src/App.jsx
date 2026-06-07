@@ -1,5 +1,8 @@
-import { useEffect, useState } from 'react'
-import { motion, useReducedMotion } from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
+import { motion, useReducedMotion, useScroll, useSpring, useTransform, AnimatePresence } from 'framer-motion'
+import CountUp from 'react-countup'
+import { useInView } from 'react-intersection-observer'
+import { TypeAnimation } from 'react-type-animation'
 import {
   Apple,
   ArrowRight,
@@ -145,13 +148,86 @@ function Reveal({ children, className = '', delay = 0 }) {
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y: 28 }}
-      transition={{ duration: 0.55, ease: 'easeOut', delay }}
-      viewport={{ once: true, amount: 0.22 }}
+      initial={{ opacity: 0, y: 36 }}
+      transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1], delay }}
+      viewport={{ once: true, amount: 0.2 }}
       whileInView={{ opacity: 1, y: 0 }}
     >
       {children}
     </motion.div>
+  )
+}
+
+/* Animated word-by-word heading reveal */
+function AnimatedHeading({ text, className = '', delay = 0 }) {
+  const shouldReduceMotion = useReducedMotion()
+  const words = text.split(' ')
+
+  if (shouldReduceMotion) {
+    return <span className={className}>{text}</span>
+  }
+
+  return (
+    <span className={className} aria-label={text}>
+      {words.map((word, i) => (
+        <motion.span
+          key={i}
+          className="inline-block mr-[0.25em]"
+          initial={{ opacity: 0, y: 20, filter: 'blur(4px)' }}
+          whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1], delay: delay + i * 0.07 }}
+        >
+          {word}
+        </motion.span>
+      ))}
+    </span>
+  )
+}
+
+/* 3D Tilt card wrapper */
+function TiltCard({ children, className = '' }) {
+  const ref = useRef(null)
+  const [tilt, setTilt] = useState({ x: 0, y: 0 })
+  const shouldReduceMotion = useReducedMotion()
+
+  const handleMove = (e) => {
+    if (shouldReduceMotion || !ref.current) return
+    const rect = ref.current.getBoundingClientRect()
+    const cx = rect.left + rect.width / 2
+    const cy = rect.top + rect.height / 2
+    setTilt({
+      x: ((e.clientY - cy) / rect.height) * -8,
+      y: ((e.clientX - cx) / rect.width) * 8,
+    })
+  }
+
+  const handleLeave = () => setTilt({ x: 0, y: 0 })
+
+  return (
+    <motion.div
+      ref={ref}
+      className={className}
+      onMouseMove={handleMove}
+      onMouseLeave={handleLeave}
+      animate={{ rotateX: tilt.x, rotateY: tilt.y }}
+      transition={{ type: 'spring', stiffness: 260, damping: 20 }}
+      style={{ transformStyle: 'preserve-3d', perspective: 800 }}
+    >
+      {children}
+    </motion.div>
+  )
+}
+
+/* Scroll progress bar */
+function ScrollProgress() {
+  const { scrollYProgress } = useScroll()
+  const scaleX = useSpring(scrollYProgress, { stiffness: 100, damping: 30 })
+  return (
+    <motion.div
+      className="fixed left-0 top-0 z-[60] h-[3px] origin-left bg-gradient-to-r from-skyra-teal via-[#5ce6d6] to-skyra-teal"
+      style={{ scaleX }}
+    />
   )
 }
 
@@ -286,52 +362,96 @@ function Hero() {
         <div className="mx-auto max-w-7xl grid lg:grid-cols-[1.15fr_0.85fr] gap-12 lg:gap-8 items-center">
           {/* Left Column: Text & Metrics */}
           <div className="flex flex-col justify-center">
-            <Reveal>
-              <div className="inline-flex items-center gap-2 mb-6 rounded-full border border-skyra-gold/30 bg-skyra-gold/10 px-4 py-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-skyra-gold backdrop-blur-md">
-                <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-skyra-gold opacity-75"></span>
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-skyra-gold"></span>
-                </span>
-                Official Skyra application page
-              </div>
-              <h1 className="mb-6 text-6xl font-black leading-[0.95] tracking-tighter text-white sm:text-7xl lg:text-8xl xl:text-9xl">
-                Skyra
-              </h1>
-              <p className="max-w-xl text-lg leading-relaxed text-white/70 md:text-xl xl:text-2xl xl:leading-relaxed">
-                A professional secure exam launcher that keeps candidates inside a controlled desktop
-                environment for online assessments and coding contests.
-              </p>
-              <div className="mt-10 flex flex-wrap gap-4">
-                <a className="primary-action w-full sm:w-auto px-8 py-4 text-sm uppercase tracking-widest" href="#downloads">
-                  <Download size={18} aria-hidden="true" />
-                  Download Skyra
-                </a>
-                <a className="secondary-action w-full sm:w-auto px-8 py-4 text-sm uppercase tracking-widest" href="#workflow">
-                  View workflow
-                  <ArrowRight size={18} aria-hidden="true" />
-                </a>
-              </div>
-            </Reveal>
+            {/* Badge */}
+            <motion.div
+              className="inline-flex items-center gap-2 mb-6 rounded-full border border-skyra-gold/30 bg-skyra-gold/10 px-4 py-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-skyra-gold backdrop-blur-md w-fit"
+              initial={{ opacity: 0, y: -16, scale: 0.9 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-skyra-gold opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-skyra-gold" />
+              </span>
+              Official Skyra application page
+            </motion.div>
 
-            <Reveal className="mt-12 grid max-w-xl gap-4 grid-cols-3" delay={0.12}>
-              {heroMetrics.map(([value, label]) => (
-                <div key={label} className="group relative overflow-hidden rounded-xl border border-white/5 bg-white/5 p-4 backdrop-blur-xl transition-all duration-300 hover:border-white/20 hover:bg-white/10 shadow-2xl">
+            {/* H1 word-by-word */}
+            <h1 className="mb-6 text-6xl font-black leading-[0.95] tracking-tighter text-white sm:text-7xl lg:text-8xl xl:text-9xl">
+              <AnimatedHeading text="Skyra" delay={0.1} />
+            </h1>
+
+            {/* Typewriter subtitle */}
+            <motion.p
+              className="max-w-xl text-lg leading-relaxed text-white/70 md:text-xl xl:text-2xl xl:leading-relaxed min-h-[4rem]"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.4, duration: 0.5 }}
+            >
+              <TypeAnimation
+                sequence={[
+                  'A professional secure exam launcher.',
+                  1200,
+                  'Keeps candidates in a controlled desktop environment.',
+                  1200,
+                  'Built for online assessments and coding contests.',
+                  1200,
+                ]}
+                wrapper="span"
+                speed={55}
+                repeat={Infinity}
+              />
+            </motion.p>
+
+            {/* Buttons */}
+            <motion.div
+              className="mt-10 flex flex-wrap gap-4"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.55, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <a className="primary-action w-full sm:w-auto px-8 py-4 text-sm uppercase tracking-widest" href="#downloads">
+                <Download size={18} aria-hidden="true" />
+                Download Skyra
+              </a>
+              <a className="secondary-action w-full sm:w-auto px-8 py-4 text-sm uppercase tracking-widest" href="#workflow">
+                View workflow
+                <ArrowRight size={18} aria-hidden="true" />
+              </a>
+            </motion.div>
+
+            {/* Metric Cards with CountUp */}
+            <div className="mt-12 grid max-w-xl gap-4 grid-cols-3">
+              {heroMetrics.map(([value, label], i) => (
+                <motion.div
+                  key={label}
+                  className="group relative overflow-hidden rounded-xl border border-white/5 bg-white/5 p-4 backdrop-blur-xl transition-all duration-300 hover:border-white/20 hover:bg-white/10 shadow-2xl"
+                  initial={{ opacity: 0, y: 24 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.65 + i * 0.1, duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                  whileHover={{ scale: 1.04 }}
+                >
                   <div className="absolute -right-4 -top-4 h-16 w-16 bg-skyra-teal/10 blur-2xl group-hover:bg-skyra-teal/20 transition-colors" />
                   <strong className="relative block text-2xl font-black text-white mb-1">{value}</strong>
                   <span className="relative text-[10px] font-black uppercase tracking-wider text-white/50 group-hover:text-white/80 transition-colors">{label}</span>
-                </div>
+                </motion.div>
               ))}
-            </Reveal>
+            </div>
           </div>
 
-          {/* Right Column: Visual Mockup */}
+          {/* Right Column: Visual Mockup with entrance animation */}
           <div className="hidden lg:flex flex-col items-center xl:items-end justify-center w-full relative pt-16">
             <motion.div
-              animate={floatAnimation}
-              transition={floatTransition}
-              style={{ rotate: 3 }}
-              className="w-full max-w-[540px] xl:max-w-[600px] rounded-xl border border-white/10 bg-slate-50 shadow-mockup"
+              initial={{ opacity: 0, x: 60, rotate: 0 }}
+              animate={{ opacity: 1, x: 0, rotate: 3 }}
+              transition={{ delay: 0.3, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
             >
+              <motion.div
+                animate={floatAnimation}
+                transition={floatTransition}
+                style={{ rotate: 3 }}
+                className="w-full max-w-[540px] xl:max-w-[600px] rounded-xl border border-white/10 bg-slate-50 shadow-mockup"
+              >
               <div className="flex items-center gap-2 rounded-t-xl bg-skyra-ink px-6 py-4">
                 <span className="h-3 w-3 rounded-full bg-skyra-coral shadow-[0_0_10px_rgba(240,108,84,0.4)]" />
                 <span className="h-3 w-3 rounded-full bg-skyra-gold shadow-[0_0_10px_rgba(229,168,58,0.4)]" />
@@ -389,6 +509,7 @@ function Hero() {
                 </div>
               </div>
             </motion.div>
+          </motion.div>
 
             {/* Floating Details Strip */}
             <div className="mt-8 flex gap-3 justify-center xl:justify-end w-full max-w-[540px] xl:max-w-[600px] px-2">
@@ -397,15 +518,17 @@ function Hero() {
                 ['Displays', '1 active'],
                 ['Shortcuts', 'Blocked'],
               ].map(([label, value]) => (
-                <div
+                <motion.div
                   key={label}
                   className="group flex flex-col justify-center flex-1 min-w-28 rounded-xl border border-white/10 bg-white/5 p-4 text-white shadow-2xl backdrop-blur-2xl transition duration-300 hover:bg-white/10"
+                  whileHover={{ y: -3, borderColor: 'rgba(31,182,166,0.4)' }}
+                  transition={{ type: 'spring', stiffness: 300, damping: 20 }}
                 >
                   <span className="mb-0.5 block text-[9px] font-black uppercase tracking-widest text-white/50 group-hover:text-skyra-teal transition-colors">
                     {label}
                   </span>
                   <strong className="text-xs font-bold tracking-wide">{value}</strong>
-                </div>
+                </motion.div>
               ))}
             </div>
           </div>
@@ -440,7 +563,7 @@ function SectionHeading({ kicker, title, copy, dark = false }) {
       <div className="max-w-4xl">
         <p className={`section-kicker ${dark ? 'text-skyra-gold' : 'text-skyra-teal'}`}>{kicker}</p>
         <h2 className={`text-4xl font-black leading-[1.05] md:text-6xl ${dark ? 'text-white' : 'text-skyra-ink'}`}>
-          {title}
+          <AnimatedHeading text={title} />
         </h2>
       </div>
       {copy && (
@@ -549,14 +672,22 @@ function Workflow() {
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {workflow.map((step, index) => (
-          <Reveal key={step.title} delay={index * 0.06}>
-            <article className="card-base min-h-64 p-6">
-              <span className="mb-8 inline-flex h-12 min-w-12 items-center justify-center rounded-lg bg-skyra-mint px-3 font-black text-skyra-teal">
-                {String(index + 1).padStart(2, '0')}
-              </span>
-              <h3 className="mb-3 text-2xl font-black text-skyra-ink">{step.title}</h3>
-              <p className="leading-7 text-slate-600">{step.copy}</p>
-            </article>
+          <Reveal key={step.title} delay={index * 0.08}>
+            <TiltCard>
+              <article className="card-base min-h-64 p-6">
+                <motion.span
+                  className="mb-8 inline-flex h-12 min-w-12 items-center justify-center rounded-lg bg-skyra-mint px-3 font-black text-skyra-teal"
+                  initial={{ scale: 0.6, opacity: 0 }}
+                  whileInView={{ scale: 1, opacity: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ type: 'spring', stiffness: 300, damping: 18, delay: index * 0.1 }}
+                >
+                  {String(index + 1).padStart(2, '0')}
+                </motion.span>
+                <h3 className="mb-3 text-2xl font-black text-skyra-ink">{step.title}</h3>
+                <p className="leading-7 text-slate-600">{step.copy}</p>
+              </article>
+            </TiltCard>
           </Reveal>
         ))}
       </div>
@@ -577,14 +708,20 @@ function Features() {
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {features.map(({ title, copy, icon: Icon }, index) => (
-          <Reveal key={title} delay={index * 0.06}>
-            <article className="card-base h-full p-6">
-              <div className="mb-7 inline-flex h-12 w-12 items-center justify-center rounded-lg bg-white text-skyra-teal shadow-sm">
-                <Icon size={24} aria-hidden="true" />
-              </div>
-              <h3 className="mb-3 text-2xl font-black text-skyra-ink">{title}</h3>
-              <p className="leading-7 text-slate-600">{copy}</p>
-            </article>
+          <Reveal key={title} delay={index * 0.08}>
+            <TiltCard>
+              <article className="card-base h-full p-6">
+                <motion.div
+                  className="mb-7 inline-flex h-12 w-12 items-center justify-center rounded-lg bg-white text-skyra-teal shadow-sm"
+                  whileHover={{ rotate: [0, -10, 10, 0], scale: 1.1 }}
+                  transition={{ duration: 0.4 }}
+                >
+                  <Icon size={24} aria-hidden="true" />
+                </motion.div>
+                <h3 className="mb-3 text-2xl font-black text-skyra-ink">{title}</h3>
+                <p className="leading-7 text-slate-600">{copy}</p>
+              </article>
+            </TiltCard>
           </Reveal>
         ))}
       </div>
@@ -673,6 +810,7 @@ function Footer() {
 export default function App() {
   return (
     <>
+      <ScrollProgress />
       <Header />
       <main>
         <Hero />
