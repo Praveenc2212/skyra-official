@@ -538,7 +538,7 @@ function Intro() {
 
 function Workflow() {
   return (
-    <section id="workflow" className="section-shell bg-white">
+    <section id="workflow" className="section-shell bg-[#edfaf8]">
       <Reveal>
         <SectionHeading
           kicker="Candidate workflow"
