@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { motion, useReducedMotion, useScroll, useSpring, useTransform, AnimatePresence } from 'framer-motion'
-import CountUp from 'react-countup'
-import { useInView } from 'react-intersection-observer'
+import { motion, useReducedMotion, useScroll, useSpring, AnimatePresence } from 'framer-motion'
 import { TypeAnimation } from 'react-type-animation'
 import {
   Apple,
@@ -30,7 +28,6 @@ const appLogo = '/assets/AppLogo.ico'
 
 const navItems = [
   { label: 'Downloads', href: '#downloads' },
-  { label: 'About', href: '#about' },
   { label: 'Workflow', href: '#workflow' },
   { label: 'Features', href: '#features' },
   { label: 'Security', href: '#security' },
@@ -48,22 +45,22 @@ const downloads = [
   {
     os: 'Windows',
     title: 'Skyra for Windows',
-    copy: 'Installer for Windows desktops, labs, and assessment centers.',
-    href: '/downloads/Skyra-Setup-Windows.exe',
+    copy: 'Installer for Windows desktops and labs.',
+    href: 'https://github.com/MrCoyote2075/Skyra/releases/download/V4.2/Skyra.Exam.Launcher.Setup.4.2.0.exe',
     icon: Laptop,
   },
   {
     os: 'macOS',
     title: 'Skyra for macOS',
-    copy: 'DMG package for Apple devices used in exams and interviews.',
-    href: '/downloads/Skyra-macOS.dmg',
+    copy: 'DMG package for Apple Silicon and Intel.',
+    href: 'https://github.com/MrCoyote2075/Skyra/releases/download/V4.1-mac/Skyra.Exam.Launcher-4.1.0-arm64.dmg',
     icon: Apple,
   },
   {
     os: 'Linux',
     title: 'Skyra for Linux',
-    copy: 'AppImage build for controlled Linux assessment environments.',
-    href: '/downloads/Skyra-Linux.AppImage',
+    copy: 'AppImage for Linux assessment environments.',
+    href: 'https://github.com/MrCoyote2075/Skyra/releases/download/V4.2-linux/Skyra.Exam.Launcher-4.2.0.AppImage',
     icon: TerminalSquare,
   },
 ]
@@ -84,52 +81,52 @@ const guides = [
 const workflow = [
   {
     title: 'Launch Skyra',
-    copy: 'Fullscreen kiosk mode opens with rules and session checks.',
+    copy: 'Opens fullscreen kiosk mode with session checks.',
   },
   {
-    title: 'Sign in securely',
-    copy: 'Google login runs inside a controlled view with safer browser settings.',
+    title: 'Sign in',
+    copy: 'Google login inside a controlled, restricted view.',
   },
   {
     title: 'Enter access code',
-    copy: 'Skyra validates DP- codes and reconstructs the approved exam link.',
+    copy: 'DP- codes validate and reconstruct the exam link.',
   },
   {
     title: 'Take the exam',
-    copy: 'The exam loads inside a restricted BrowserView while Skyra monitors activity.',
+    copy: 'Exam runs in a restricted BrowserView with monitoring.',
   },
 ]
 
 const features = [
   {
-    title: 'Kiosk exam shell',
-    copy: 'Runs fullscreen with an always-on-top application window to keep the assessment environment active.',
+    title: 'Kiosk shell',
+    copy: 'Always-on-top fullscreen window locks the assessment environment.',
     icon: MonitorCheck,
   },
   {
     title: 'Restricted BrowserView',
-    copy: 'Loads login and exams through Electron BrowserView with safer runtime boundaries enabled.',
+    copy: 'Exams load in an Electron BrowserView with safer runtime boundaries.',
     icon: LockKeyhole,
   },
   {
-    title: 'Access code system',
-    copy: 'Uses Skyra DP- codes so exam links are not exposed directly to candidates.',
+    title: 'Access codes',
+    copy: 'DP- codes hide raw exam links from candidates.',
     icon: ShieldCheck,
   },
   {
     title: 'Session cleanup',
-    copy: 'Cleans browser storage at startup and exit while preserving only allowed login state.',
+    copy: 'Browser storage is wiped at startup and exit.',
     icon: TimerReset,
   },
 ]
 
 const securityItems = [
-  'DevTools and right-click context menu blocked',
-  'F12, F11, Ctrl+W, Ctrl+T, and Alt+F4 blocked',
-  'Multiple monitor checks before and during exams',
-  'Focus-loss tracking with warnings and grace period',
-  'Exam termination overlay after violation limits',
-  'Session traces cleaned after controlled exit',
+  'DevTools & right-click blocked',
+  'F12, F11, Ctrl+W, Ctrl+T, Alt+F4 blocked',
+  'Multi-monitor detection',
+  'Focus-loss warnings & grace period',
+  'Termination overlay on violations',
+  'Session traces wiped on exit',
 ]
 
 const heroMetrics = [
@@ -581,8 +578,7 @@ function Downloads() {
       <Reveal className="mx-auto max-w-7xl">
         <SectionHeading
           kicker="Downloads"
-          title="Get Skyra for your operating system."
-          copy="Add the latest installer files to the downloads folder before publishing this page."
+          title="Get Skyra for your platform."
         />
       </Reveal>
 
@@ -612,29 +608,42 @@ function Downloads() {
         ))}
       </div>
 
-      <div className="mx-auto max-w-7xl mt-4 grid gap-4 md:grid-cols-2">
+    </section>
+  )
+}
+
+function Guides() {
+  return (
+    <section id="guides" className="px-5 pb-20 md:px-10 md:pb-24 xl:px-16 bg-white">
+      <Reveal className="mx-auto max-w-7xl mb-10">
+        <SectionHeading
+          kicker="Resources"
+          title="Guides & presentations."
+        />
+      </Reveal>
+
+      <div className="mx-auto max-w-7xl grid gap-5 md:grid-cols-2">
         {guides.map((guide, index) => (
-          <Reveal key={guide.title} delay={index * 0.06}>
-            <a
-              className="group flex h-full items-center justify-between gap-5 rounded-lg border border-slate-200 bg-slate-50 p-5 shadow-sm transition hover:-translate-y-1 hover:border-skyra-teal/40 hover:bg-white hover:shadow-soft"
-              href={guide.href}
-              download
-            >
-              <span className="flex items-center gap-4">
-                <span className="grid h-11 w-11 place-items-center rounded-lg bg-white text-skyra-teal shadow-sm">
-                  <Presentation size={22} aria-hidden="true" />
+          <Reveal key={guide.title} delay={index * 0.08}>
+            <TiltCard>
+              <a
+                className="group flex h-full flex-col gap-6 rounded-2xl border border-slate-200 bg-white p-8 shadow-soft transition-all duration-300 hover:-translate-y-1.5 hover:border-skyra-teal/40 hover:shadow-glow"
+                href={guide.href}
+                download
+              >
+                <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-skyra-mint text-skyra-teal transition-colors group-hover:bg-skyra-teal group-hover:text-white">
+                  <Presentation size={28} aria-hidden="true" />
                 </span>
-                <span>
-                  <strong className="block text-lg text-skyra-ink">{guide.title}</strong>
-                  <span className="text-slate-600">{guide.copy}</span>
+                <span className="flex-1">
+                  <strong className="mb-2 block text-2xl font-black tracking-tight text-skyra-ink">{guide.title}</strong>
+                  <span className="text-base leading-relaxed text-slate-600">{guide.copy}</span>
                 </span>
-              </span>
-              <ArrowRight
-                className="shrink-0 text-slate-400 transition group-hover:translate-x-1 group-hover:text-skyra-teal"
-                size={20}
-                aria-hidden="true"
-              />
-            </a>
+                <span className="inline-flex items-center gap-2 text-sm font-black uppercase tracking-widest text-skyra-teal transition group-hover:gap-3">
+                  Download PPT
+                  <ArrowRight size={16} aria-hidden="true" className="transition-transform group-hover:translate-x-1" />
+                </span>
+              </a>
+            </TiltCard>
           </Reveal>
         ))}
       </div>
@@ -642,31 +651,14 @@ function Downloads() {
   )
 }
 
-function Intro() {
-  return (
-    <section id="about" className="section-shell bg-slate-50">
-      <Reveal className="max-w-5xl">
-        <p className="section-kicker text-skyra-teal">Built for serious assessments</p>
-        <h2 className="mb-6 text-4xl font-black leading-[1.05] text-skyra-ink md:text-6xl">
-          A controlled browser experience for institutions that need stronger exam discipline.
-        </h2>
-        <p className="max-w-4xl text-lg leading-8 text-slate-600 md:text-xl md:leading-9">
-          Skyra starts candidates in a focused desktop shell, validates sign-in, accepts a secure access code,
-          opens the exam inside a restricted browser area, and monitors common escape paths throughout the session.
-        </p>
-      </Reveal>
-    </section>
-  )
-}
 
 function Workflow() {
   return (
     <section id="workflow" className="section-shell bg-[#edfaf8]">
       <Reveal>
         <SectionHeading
-          kicker="Candidate workflow"
-          title="From launch to assessment in a clear, controlled path."
-          copy="The experience is simple for candidates and strict where exam integrity matters."
+          kicker="How it works"
+          title="Four steps to a secure exam."
         />
       </Reveal>
 
@@ -700,9 +692,8 @@ function Features() {
     <section id="features" className="section-shell bg-slate-50">
       <Reveal>
         <SectionHeading
-          kicker="Application details"
-          title="A desktop launcher built around secure exam sessions."
-          copy="Designed for browser-based assessments that need a cleaner, more controlled desktop environment than a normal browser can provide."
+          kicker="Features"
+          title="Built for controlled exam sessions."
         />
       </Reveal>
 
@@ -736,9 +727,8 @@ function Security() {
         <Reveal>
           <SectionHeading
             dark
-            kicker="Security coverage"
-            title="Protection against common exam escape paths."
-            copy="Skyra combines environment checks, shortcut blocking, session warnings, and cleanup routines to support controlled assessments."
+            kicker="Security"
+            title="Blocks common exam escape paths."
           />
         </Reveal>
 
@@ -758,41 +748,117 @@ function Security() {
 }
 
 function Support() {
-  return (
-    <section id="support" className="section-shell bg-skyra-cream">
-      <Reveal>
-        <div className="grid gap-8 rounded-lg bg-[linear-gradient(135deg,#0D554F,#14313A_62%,#7C4F10)] p-7 text-white shadow-lift md:p-10 lg:grid-cols-[1fr_360px] lg:items-center">
-          <div>
-            <p className="section-kicker text-skyra-gold">Support and contact</p>
-            <h2 className="mb-5 text-4xl font-black leading-[1.08] text-white md:text-6xl">
-              Need help preparing Skyra for an exam?
-            </h2>
-            <p className="max-w-3xl text-lg leading-8 text-white/75">
-              Contact the Skyra support team for installation help, access-code guidance, exam setup support,
-              or deployment questions.
-            </p>
-          </div>
+  const [form, setForm] = useState({ name: '', email: '', phone: '', subject: '', message: '' })
+  const [submitted, setSubmitted] = useState(false)
 
-          <div className="grid gap-3">
-            <a className="contact-link" href="mailto:praveenc2212@gmail.com">
-              <Mail size={19} aria-hidden="true" />
-              praveenc2212@gmail.com
-            </a>
-            <a className="contact-link" href="mailto:dhanudanush2005@gmail.com">
-              <Mail size={19} aria-hidden="true" />
-              dhanudanush2005@gmail.com
-            </a>
-            <a className="contact-link" href="tel:+919344272090">
-              <Phone size={19} aria-hidden="true" />
-              +91 93442 72090
-            </a>
-            <a className="contact-link" href="tel:+916369396471">
-              <Phone size={19} aria-hidden="true" />
-              +91 63693 96471
-            </a>
-          </div>
+  const handleChange = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }))
+  const handleSubmit = (e) => {
+    e.preventDefault()
+    setSubmitted(true)
+    setTimeout(() => setSubmitted(false), 4000)
+  }
+
+  const inputCls = 'w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm text-skyra-ink placeholder-slate-400 outline-none transition-all duration-200 focus:border-skyra-teal/60 focus:ring-2 focus:ring-skyra-teal/20'
+
+  return (
+    <section id="support" className="relative overflow-hidden bg-white px-5 py-10 md:px-10 xl:px-16">
+      {/* Background glows */}
+      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+        <div className="absolute left-1/4 top-0 h-[400px] w-[600px] -translate-x-1/2 rounded-full bg-skyra-teal/6 blur-[140px]" />
+        <div className="absolute right-0 bottom-0 h-[300px] w-[400px] rounded-full bg-skyra-mint/60 blur-[100px]" />
+      </div>
+
+      <div className="relative z-10 mx-auto max-w-6xl">
+        <div className="grid gap-8 lg:grid-cols-[400px_1fr] lg:gap-12 lg:items-start">
+
+          <Reveal>
+            <div className="rounded-2xl border border-sky-200 bg-sky-50 p-6 shadow-soft">
+              <h2 className="mb-1 text-2xl font-black leading-tight text-skyra-ink md:text-3xl">
+                Get in touch
+              </h2>
+              <p className="mb-6 text-sm leading-relaxed text-slate-500">
+                Reach the Skyra team — we respond quickly.
+              </p>
+
+              {/* Contact details */}
+              <div className="grid gap-2">
+                {[
+                  { href: 'mailto:praveenc2212@gmail.com', label: 'praveenc2212@gmail.com', icon: Mail },
+                  { href: 'mailto:dhanudanush2005@gmail.com', label: 'dhanudanush2005@gmail.com', icon: Mail },
+                  { href: 'tel:+919344272090', label: '+91 93442 72090', icon: Phone },
+                  { href: 'tel:+916369396471', label: '+91 63693 96471', icon: Phone },
+                ].map(({ href, label, icon: Icon }) => (
+                  <a key={href} href={href} className="flex items-center gap-2.5 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-600 transition hover:border-skyra-teal/40 hover:text-skyra-teal hover:bg-skyra-mint/30 shadow-sm">
+                    <Icon size={14} className="shrink-0 text-skyra-teal" /> {label}
+                  </a>
+                ))}
+              </div>
+            </div>
+          </Reveal>
+
+          {/* ── Right: Contact form ── */}
+          <Reveal delay={0.12}>
+            <div>
+              <h3 className="mb-4 text-2xl font-black text-skyra-ink md:text-3xl">Contact Us</h3>
+
+              <AnimatePresence mode="wait">
+                {submitted ? (
+                  <motion.div
+                    key="success"
+                    className="flex flex-col items-center justify-center rounded-2xl border border-skyra-teal/30 bg-skyra-mint/40 py-20 text-center"
+                    initial={{ opacity: 0, scale: 0.92 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.92 }}
+                    transition={{ duration: 0.35 }}
+                  >
+                    <CheckCircle2 size={48} className="mb-4 text-skyra-teal" />
+                    <p className="text-xl font-black text-skyra-ink">Message sent!</p>
+                    <p className="mt-2 text-sm text-slate-500">We'll get back to you soon.</p>
+                  </motion.div>
+                ) : (
+                  <motion.form
+                    key="form"
+                    onSubmit={handleSubmit}
+                    className="grid gap-3"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                  >
+                    <input type="text" name="name" value={form.name} onChange={handleChange}
+                      placeholder="Name *" required className={inputCls} />
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <input type="email" name="email" value={form.email} onChange={handleChange}
+                        placeholder="Email *" required className={inputCls} />
+                      <input type="tel" name="phone" value={form.phone} onChange={handleChange}
+                        placeholder="Phone *" className={inputCls} />
+                    </div>
+
+                    <input type="text" name="subject" value={form.subject} onChange={handleChange}
+                      placeholder="Subject" className={inputCls} />
+
+                    <textarea name="message" value={form.message} onChange={handleChange}
+                      placeholder="Description *" required rows={3}
+                      className={`${inputCls} resize-none`} />
+
+                    <div className="flex justify-end">
+                      <motion.button
+                        type="submit"
+                        className="primary-action min-w-36 px-8 py-3.5 text-sm font-black uppercase tracking-widest"
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.97 }}
+                      >
+                        Submit
+                      </motion.button>
+                    </div>
+                  </motion.form>
+                )}
+              </AnimatePresence>
+            </div>
+          </Reveal>
+
         </div>
-      </Reveal>
+      </div>
     </section>
   )
 }
@@ -816,7 +882,7 @@ export default function App() {
         <Hero />
         <ProofStrip />
         <Downloads />
-        <Intro />
+        <Guides />
         <Workflow />
         <Features />
         <Security />
